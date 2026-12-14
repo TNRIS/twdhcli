@@ -200,11 +200,11 @@ def snapshot(ctx,dest):
               show_default=True,
               help='The full path of the CSV output file.')
 @click.pass_context
-def dpp_report(ctx,dest):
+def dpp_resources(ctx,dest):
     """
     Create Datepusher Plus status report
     """
-    h.dpp_report(ctx,dest)
+    h.dpp_resources(ctx,dest)
 
 
 @twdhcli.command()
@@ -1266,7 +1266,6 @@ def list_applications(ctx,ids):
 
     for dataset in datasets:
         logecho(dataset["name"], 'info')
-
 
 @twdhcli.command()
 @click.option('--ids',

@@ -367,7 +367,6 @@ def snapshot_spatial(ctx,snap_dest):
         logecho( "An unexpected error occurred, unable to write JSON: {}".format(e), 'error' )
         sys.exit(1)
 
-
 def spatial_stats(ctx, ids, csvout):
     """ Create spatial stats report
 
@@ -797,6 +796,69 @@ def dpp_report(ctx,dest):
     logecho( "{} resources inspected".format(res_count))
     logecho( "{} errors found".format(len(errors)))
 
+
+def dpp_resources(ctx,dest):
+    """
+    Get DP+ resources
+    """
+
+    twdh = ctx.obj['twdh']
+    logecho = ctx.obj['logecho']
+    host = ctx.obj['host']
+
+    logecho( "Running Datapusher Plus resource report")
+    report_dest = mk_report_dir(ctx,dest)
+
+    res_count = 0
+    results = []
+
+    header = [
+        'organization_title',
+        'organization_name',
+        'dataset_title',
+        'dataset_name',
+        'resource_name',
+        'resource_id',
+        'format'
+    ]
+
+    datasets = fetch_datasets(ctx,None,'dataset')
+    for dataset in datasets:
+        for resource in dataset.get( 'resources', []):
+            # logecho( "{}({}) {}({}) {}".format( dataset.get('name'),dataset.get('id'),resource.get('name'),resource.get('id'), str(resource.get('datastore_active'))) )
+            result = [
+                dataset['organization']['title'],
+                dataset['organization']['name'],
+                dataset.get('title'),
+                dataset.get('name'),
+                resource.get('name'),
+                resource.get('id'),
+                resource.get('format', 'N/A'),
+            ]
+            datastore_active = resource.get('datastore_active', False)
+            res_count+=1
+
+            if datastore_active:
+                results.append(result)
+
+    for result in results:
+        logecho( str(result) )
+
+    results = sorted(results, key=lambda x: x[0])
+    results.insert( 0, header );
+
+    try:
+        with open('twdh-dpp-resources.csv', 'w', newline='') as csvfile:
+            writer = csv.writer(csvfile,quoting=csv.QUOTE_ALL)
+            #writer.writerows(sorted(results, key=lambda x: x["organization"]))
+            writer.writerows(results)
+    
+    except FileNotFoundError:
+        logecho("Unable to write CSV / File not found error", 'error')
+        sys.exit(1)
+    except Exception as e:
+        logecho(f"An unexpected error occurred, unable to write CSV: {e}", 'error')
+        sys.exit(1)
 
 def tag_report(ctx,dest):
     """
